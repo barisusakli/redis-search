@@ -84,6 +84,14 @@ describe('query', function() {
     assert(ids.includes('3'));
   });
 
+  it('should index and rank words that are properties of Object.prototype', async function () {
+    await postSearch.index({ content: 'constructor constructor __proto__' }, 6);
+    await postSearch.index({ content: 'constructor __proto__' }, 7);
+
+    const ids = await postSearch.query({ query: { content: 'constructor __proto__' } });
+    assert.deepStrictEqual(ids, ['6', '7']);
+  });
+
   it('should find the match when query is upper case', async function () {
     const ids = await postSearch.query({ query: { content: 'CUCUMBER' } })
     assert.strictEqual(ids.length, 1);
@@ -99,5 +107,7 @@ after(async function () {
     postSearch.remove(3),
     postSearch.remove(4),
     postSearch.remove(5),
+    postSearch.remove(6),
+    postSearch.remove(7),
   ]);
 });
